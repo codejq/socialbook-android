@@ -15,9 +15,7 @@
         app:navigationIcon="@drawable/abc_ic_ab_back_material"
         app:navigationIconTint="#FFFFFF"
         app:subtitleTextColor="#E0E7FF"
-        app:titleTextColor="@color/on_brand" />
-
-    <TextView
+        app:titleTextColor="#FFFFFF" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
