@@ -12,7 +12,7 @@ def nodes(xml):
         n = m.group(0)
         g = lambda k: (re.search(k + r'="([^"]*)"', n) or [None, ""])[1]
         b = list(map(int, re.findall(r"\d+", g("bounds")))) or [0, 0, 0, 0]
-        yield {"text": g("text"), "desc": g("content-desc"), "cls": g("class"), "b": b}
+        yield {"text": g("text"), "desc": g("content-desc"), "cls": g("class"), "id": g("resource-id"), "b": b}
 
 def tap(n):
     x1, y1, x2, y2 = n["b"]
@@ -30,6 +30,16 @@ for attempt in range(6):
         hit = [n for n in ns if want in (n["text"] + " " + n["desc"]).lower()]
         hit.sort(key=lambda n: 0 if n["cls"].endswith("Button") else 1)
         if hit: tap(hit[0]); print("tapped", hit[0]["text"] or hit[0]["desc"]); break
+    if cmd == "tap-id":
+        hit = [n for n in ns if n["id"].endswith(":id/" + sys.argv[2])]
+        if hit: tap(hit[0]); print("tapped id", sys.argv[2]); break
+        subprocess.run(["adb", "shell", "input", "swipe", "540", "1500", "540", "900", "300"])
+    if cmd == "tap-exact":
+        hit = [n for n in ns if n["text"] == sys.argv[2]]
+        if hit: tap(hit[0]); print("tapped", hit[0]["text"]); break
+    if cmd == "tap-cls":
+        hit = [n for n in ns if sys.argv[2] in n["cls"]]
+        if hit: tap(hit[0]); print("tapped", hit[0]["cls"]); break
     if cmd == "tap-edit":
         eds = [n for n in ns if n["cls"] == "android.widget.EditText"]
         i = int(sys.argv[2])
