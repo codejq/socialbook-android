@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center_horizontal" android:background="@color/brand" android:padding="32dp">
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <ImageView android:layout_width="88dp" android:layout_height="88dp" android:src="@mipmap/ic_launcher" android:contentDescription="@null" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+        android:text="@string/app_name" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold" />
+    <TextView android:id="@+id/message" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+        android:gravity="center" android:text="@string/enter_pin" android:textColor="#D6E3F0" android:textSize="15sp" />
+    <EditText android:id="@+id/pin" android:layout_width="220dp" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+        android:gravity="center" android:imeOptions="actionDone" android:maxLength="8" android:textColor="#FFFFFF"
+        android:textColorHint="#9FB6CC" android:hint="••••" android:textSize="28sp" android:letterSpacing="0.3"
+        android:backgroundTint="#FFFFFF" android:importantForAutofill="no" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/unlock" android:layout_width="220dp"
+        android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/unlock"
+        android:backgroundTint="@color/accent" android:textColor="#1C2530" />
+    <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/forgot" style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/forgot_pin" android:textColor="#D6E3F0" />
+</LinearLayout>

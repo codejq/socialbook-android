@@ -58,8 +58,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        AppLock.onBackground();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        AppLock lock = new AppLock(this);
+        if (lock.needsUnlock()) startActivity(new Intent(this, LockActivity.class));
+        else AppLock.onForeground(lock);
         grid.setAdapter(new Adapter(Site.all(this)));
     }
 
@@ -70,11 +79,11 @@ public class MainActivity extends AppCompatActivity {
             int id = item.getItemId();
             if (id == R.id.action_add) { addSite(); return true; }
             if (id == R.id.action_signout) {
-                CookieManager.getInstance().removeAllCookies(null);
-                WebStorage.getInstance().deleteAllData();
+                AppLock.wipe(this);
                 Toast.makeText(this, R.string.signout_done, Toast.LENGTH_LONG).show();
                 return true;
             }
+            if (id == R.id.action_lock) { startActivity(new Intent(this, LockSettingsActivity.class)); return true; }
             if (id == R.id.action_report) {
                 Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + REPORT_EMAIL));
                 mail.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject));

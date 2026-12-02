@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/action_add" android:title="@string/add_site" />
+    <item android:id="@+id/action_lock" android:title="@string/app_lock" />
     <item android:id="@+id/action_signout" android:title="@string/menu_signout" />
     <item android:id="@+id/action_report" android:title="@string/report_concern" />
     <item android:id="@+id/action_privacy" android:title="@string/privacy_policy" />

@@ -276,6 +276,7 @@ public class SiteActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        AppLock.onBackground();
         CookieManager.getInstance().flush();
         web.onPause();
     }
@@ -283,6 +284,9 @@ public class SiteActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        AppLock lock = new AppLock(this);
+        if (lock.needsUnlock()) startActivity(new Intent(this, LockActivity.class));
+        else AppLock.onForeground(lock);
         web.onResume();
     }
 
