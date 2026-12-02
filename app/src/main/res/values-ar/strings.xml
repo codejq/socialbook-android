@@ -23,5 +23,7 @@
     <string name="downloading">جارٍ التنزيل…</string>
     <string name="no_app_found">لا يوجد تطبيق لفتح هذا الرابط.</string>
     <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="report_concern">الإبلاغ عن مشكلة أمان</string>
+    <string name="report_subject">سوشيال بوك – بلاغ أمان</string>
     <string name="about">تُفتح كل شبكة داخل التطبيق. يعمل واتساب وماسنجر بنسخة سطح المكتب ليعملا على جوالك. التطبيق غير تابع لأي من هذه الشبكات.</string>
 </resources>

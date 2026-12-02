@@ -33,6 +33,8 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity {
 
     static final String PRIVACY_URL = "https://codejq.github.io/socialbook-android/privacy.html";
+    static final String CHILD_SAFETY_URL = "https://codejq.github.io/socialbook-android/child-safety.html";
+    static final String REPORT_EMAIL = "mali@qb-solutions.us";
 
     private RecyclerView grid;
 
@@ -71,6 +73,15 @@ public class MainActivity extends AppCompatActivity {
                 CookieManager.getInstance().removeAllCookies(null);
                 WebStorage.getInstance().deleteAllData();
                 Toast.makeText(this, R.string.signout_done, Toast.LENGTH_LONG).show();
+                return true;
+            }
+            if (id == R.id.action_report) {
+                Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + REPORT_EMAIL));
+                mail.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.report_subject));
+                try { startActivity(mail); }
+                catch (android.content.ActivityNotFoundException e) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(CHILD_SAFETY_URL)));
+                }
                 return true;
             }
             if (id == R.id.action_privacy) {

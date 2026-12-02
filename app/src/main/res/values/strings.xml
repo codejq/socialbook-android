@@ -23,5 +23,7 @@
     <string name="downloading">Downloading…</string>
     <string name="no_app_found">No app can open this link.</string>
     <string name="privacy_policy">Privacy policy</string>
+    <string name="report_concern">Report a safety concern</string>
+    <string name="report_subject">Social Book – safety report</string>
     <string name="about">Each network opens inside the app. WhatsApp and Messenger use their desktop versions so they work on your phone. Social Book is not affiliated with any of these networks.</string>
 </resources>
