@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">المواقع الاجتماعية</string>
+    <string name="tagline">كل شبكاتك الاجتماعية في مكان واحد</string>
+    <string name="section_networks">الشبكات</string>
+    <string name="add_site">إضافة موقع</string>
+    <string name="add_site_name">الاسم</string>
+    <string name="add_site_url">العنوان (https://…)</string>
+    <string name="add">إضافة</string>
+    <string name="cancel">إلغاء</string>
+    <string name="remove">حذف</string>
+    <string name="remove_site">حذف %1$s؟</string>
+    <string name="invalid_url">يرجى إدخال عنوان صحيح.</string>
+    <string name="menu_refresh">تحديث</string>
+    <string name="menu_desktop">نسخة سطح المكتب</string>
+    <string name="menu_share">مشاركة الرابط</string>
+    <string name="menu_browser">فتح في المتصفح</string>
+    <string name="menu_signout">تسجيل الخروج من كل المواقع</string>
+    <string name="signout_done">تم تسجيل الخروج وحذف ملفات تعريف الارتباط.</string>
+    <string name="error_title">تعذّر تحميل الصفحة</string>
+    <string name="error_message">تحقق من اتصال الإنترنت وحاول مرة أخرى.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="downloading">جارٍ التنزيل…</string>
+    <string name="no_app_found">لا يوجد تطبيق لفتح هذا الرابط.</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="about">تُفتح كل شبكة داخل التطبيق. يعمل واتساب وماسنجر بنسخة سطح المكتب ليعملا على جوالك. التطبيق غير تابع لأي من هذه الشبكات.</string>
+</resources>

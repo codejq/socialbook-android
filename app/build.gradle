@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+// Signing comes from CI environment variables (GitHub secrets). The upload key
+// is the original 2014 key (also used by Saudiakar), so Play accepts updates.
+def ksPath = System.getenv('KEYSTORE_PATH')
+def vc = (System.getenv('VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'com.piisoft.socialbook'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.piisoft.socialbook'
+        minSdk 24
+        targetSdk 36
+        // Must stay above the last Play release (19006).
+        versionCode 20000 + vc
+        versionName '2.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD') ?: System.getenv('KEYSTORE_PASSWORD')
+                storeType System.getenv('KEYSTORE_TYPE') ?: 'jks'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksPath ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+}
