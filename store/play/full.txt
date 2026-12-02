@@ -1,0 +1,24 @@
+Social Book brings all your social networks together in one simple app, so you don't have to install a dozen apps or juggle browser tabs.
+
+💬 WhatsApp Web and Messenger inside the app
+WhatsApp Web and Facebook Messenger both block phone browsers, so Social Book opens them in their desktop versions that work on your phone.
+
+🌐 18 networks ready to go
+Facebook, Messenger, WhatsApp, Instagram, X, TikTok, YouTube, Snapchat, Telegram, LinkedIn, Threads, Reddit, Pinterest, Discord, Tumblr, VK, Quora and Twitch.
+
+🔐 App lock with self-destruct PIN
+• Protect Social Book with a PIN.
+• After 5 wrong PINs the app locks itself – for longer every time.
+• Set a second "self-destruct" PIN: if anyone enters it, Social Book silently signs out of every site.
+
+➕ Add your own
+Add any website to your home screen and open it with one tap.
+
+⚙️ Handy extras
+• Switch any site between its mobile and desktop version (remembered per site)
+• Upload photos and download files
+• Pull to refresh, share links, open in your browser
+• Sign out of all sites at once
+
+🔒 Private
+No ads, no tracking, no accounts. Social Book never sees your passwords or messages — you sign in to each network directly. Social Book is an independent app and is not affiliated with, or endorsed by, any of the networks it opens.
