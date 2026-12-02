@@ -14,7 +14,7 @@
         android:background="@color/brand"
         app:navigationIcon="@drawable/abc_ic_ab_back_material"
         app:navigationIconTint="#FFFFFF"
-        app:subtitleTextColor="#E0E7FF"
+        app:subtitleTextColor="#CFE3DF"
         app:titleTextColor="#FFFFFF" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -22,7 +22,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="false"
-        app:indicatorColor="#7DD3FC"
+        app:indicatorColor="@color/accent"
         app:trackColor="@android:color/transparent"
         app:trackThickness="3dp" />
 

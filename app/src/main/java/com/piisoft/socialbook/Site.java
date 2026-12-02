@@ -32,7 +32,7 @@ public final class Site {
     static List<Site> defaults() {
         List<Site> l = new ArrayList<>();
         l.add(new Site("Facebook", "https://m.facebook.com/", "#1877F2", "f", false, false));
-        l.add(new Site("Messenger", "https://www.facebook.com/messages/", "#A033FF", "m", true, false));
+        l.add(new Site("Messenger", "https://www.facebook.com/messages/", "#0866FF", "m", true, false));
         l.add(new Site("WhatsApp", "https://web.whatsapp.com/", "#25D366", "W", true, false));
         l.add(new Site("Instagram", "https://www.instagram.com/", "#E1306C", "IG", false, false));
         l.add(new Site("X", "https://x.com/", "#111111", "X", false, false));
@@ -48,7 +48,7 @@ public final class Site {
         l.add(new Site("Tumblr", "https://www.tumblr.com/", "#36465D", "t", false, false));
         l.add(new Site("VK", "https://m.vk.com/", "#0077FF", "VK", false, false));
         l.add(new Site("Quora", "https://www.quora.com/", "#B92B27", "Q", false, false));
-        l.add(new Site("Twitch", "https://m.twitch.tv/", "#9146FF", "Tw", false, false));
+        l.add(new Site("Twitch", "https://m.twitch.tv/", "#6441A5", "Tw", false, false));
         return l;
     }
 
@@ -63,7 +63,7 @@ public final class Site {
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 String n = o.getString("name");
-                l.add(new Site(n, o.getString("url"), "#6366F1",
+                l.add(new Site(n, o.getString("url"), "#0F5E57",
                         n.substring(0, Math.min(2, n.length())).toUpperCase(), false, true));
             }
         } catch (Exception ignored) { }

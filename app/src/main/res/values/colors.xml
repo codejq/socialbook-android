@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#4F46E5</color>
-    <color name="brand_dark">#3730A3</color>
-    <color name="accent">#0EA5E9</color>
-    <color name="surface">#F6F7FB</color>
-    <color name="text">#1E1B4B</color>
-    <color name="text_muted">#64748B</color>
+    <!-- Flat, print-like palette: deep green ink, warm paper, one coral accent. -->
+    <color name="brand">#0F5E57</color>
+    <color name="brand_dark">#0B4742</color>
+    <color name="accent">#E8643C</color>
+    <color name="surface">#F7F4EE</color>
+    <color name="card_stroke">#E3DCCF</color>
+    <color name="text">#1F2A2E</color>
+    <color name="text_muted">#5F6B6D</color>
 </resources>
