@@ -54,4 +54,5 @@
     <string name="pin_saved">Saved</string>
     <string name="pin_removed">App lock turned off</string>
     <string name="destroy_same">Use a different PIN from your unlock PIN</string>
+    <string name="perm_denied">Allow camera and microphone in Settings to make calls.</string>
 </resources>

@@ -1,9 +1,15 @@
 package com.piisoft.socialbook;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Message;
+import android.view.ViewGroup;
+import android.webkit.PermissionRequest;
+import android.widget.FrameLayout;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -25,6 +31,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -33,6 +40,9 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -51,6 +61,13 @@ public class SiteActivity extends AppCompatActivity {
     private String mobileUa;
     private boolean desktop;
     private ValueCallback<Uri[]> fileCallback;
+    private FrameLayout content;
+    private WebView popup;               // window.open() target, e.g. a Messenger call window
+    private PermissionRequest pendingPermission;
+
+    /** A site asked for camera / microphone (calls, voice notes): ask Android, then answer the page. */
+    private final ActivityResultLauncher<String[]> permissionAsker = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(), this::onPermissionResult);
 
     private final ActivityResultLauncher<Intent> filePicker = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -110,6 +127,7 @@ public class SiteActivity extends AppCompatActivity {
         errorView = findViewById(R.id.error_view);
         swipe = findViewById(R.id.swipe);
         web = findViewById(R.id.web);
+        content = findViewById(R.id.content);
         swipe.setColorSchemeResources(R.color.brand);
         swipe.setOnRefreshListener(this::reload);
         swipe.setOnChildScrollUpCallback((parent, child) -> web.getScrollY() > 0);
@@ -120,7 +138,9 @@ public class SiteActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (web.canGoBack()) {
+                if (popup != null) {
+                    if (popup.canGoBack()) popup.goBack(); else closePopup();
+                } else if (web.canGoBack()) {
                     web.goBack();
                 } else {
                     finish();
@@ -167,7 +187,8 @@ public class SiteActivity extends AppCompatActivity {
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setSupportMultipleWindows(false);
+        s.setSupportMultipleWindows(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
         applyUserAgent();
 
         CookieManager cookies = CookieManager.getInstance();
@@ -177,20 +198,7 @@ public class SiteActivity extends AppCompatActivity {
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri u = request.getUrl();
-                String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
-                if (scheme.equals("http") || scheme.equals("https")) return false;
-                if (scheme.equals("intent")) {
-                    try {
-                        Intent i = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
-                        String fallback = i.getStringExtra("browser_fallback_url");
-                        if (fallback != null) { view.loadUrl(fallback); return true; }
-                        startActivity(i);
-                    } catch (Exception ignored) { }
-                    return true;
-                }
-                openExternal(u);
-                return true;
+                return handleLink(view, request.getUrl());
             }
 
             @Override
@@ -214,6 +222,22 @@ public class SiteActivity extends AppCompatActivity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> askPermission(request));
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingPermission == request) pendingPermission = null;
+            }
+
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                openPopup(resultMsg);
+                return true;
+            }
+
             @Override
             public void onProgressChanged(WebView view, int p) {
                 progress.setVisibility(p < 100 ? View.VISIBLE : View.INVISIBLE);
@@ -254,6 +278,140 @@ public class SiteActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Web pages stay inside the app. Links meant for the Facebook / Messenger / WhatsApp
+     * apps (fb-messenger://, intent://...) are opened as web pages instead, so calls and
+     * chats never jump to another app. Other schemes (mailto:, tel:, ...) open normally.
+     */
+    private boolean handleLink(WebView view, Uri u) {
+        String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+        if (scheme.equals("http") || scheme.equals("https")) return false;
+        if (scheme.equals("about") || scheme.equals("blob") || scheme.equals("data") || scheme.equals("javascript")) return false;
+        if (scheme.equals("intent")) {
+            try {
+                Intent i = Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME);
+                String fallback = i.getStringExtra("browser_fallback_url");
+                if (fallback != null) { view.loadUrl(fallback); return true; }
+                Uri data = i.getData();
+                if (data != null && data.getScheme() != null && data.getScheme().startsWith("http")) {
+                    view.loadUrl(data.toString()); return true;
+                }
+                if (isSocialApp(i.getPackage()) || isSocialApp(i.getScheme())) return true; // stay here
+                startActivity(i);
+            } catch (Exception ignored) { }
+            return true;
+        }
+        if (isSocialApp(scheme)) return true; // fb://, fb-messenger://, whatsapp:// ... stay in the app
+        openExternal(u);
+        return true;
+    }
+
+    private static boolean isSocialApp(String s) {
+        if (s == null) return false;
+        s = s.toLowerCase();
+        return s.startsWith("fb") || s.startsWith("com.facebook") || s.contains("messenger")
+                || s.startsWith("whatsapp") || s.startsWith("com.whatsapp") || s.startsWith("instagram")
+                || s.startsWith("com.instagram");
+    }
+
+    /** window.open() (Messenger / WhatsApp call windows, login popups) opens on top, inside the app. */
+    @SuppressLint("SetJavaScriptEnabled")
+    private void openPopup(Message resultMsg) {
+        closePopup();
+        popup = new WebView(this);
+        WebSettings ps = popup.getSettings();
+        WebSettings s = web.getSettings();
+        ps.setJavaScriptEnabled(true);
+        ps.setDomStorageEnabled(true);
+        ps.setDatabaseEnabled(true);
+        ps.setMediaPlaybackRequiresUserGesture(false);
+        ps.setSupportMultipleWindows(false);
+        ps.setJavaScriptCanOpenWindowsAutomatically(true);
+        ps.setUserAgentString(s.getUserAgentString());
+        ps.setUseWideViewPort(s.getUseWideViewPort());
+        ps.setLoadWithOverviewMode(s.getLoadWithOverviewMode());
+        ps.setBuiltInZoomControls(true);
+        ps.setDisplayZoomControls(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(popup, true);
+        popup.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleLink(view, request.getUrl());
+            }
+        });
+        popup.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> askPermission(request));
+            }
+
+            @Override
+            public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingPermission == request) pendingPermission = null;
+            }
+
+            @Override
+            public void onCloseWindow(WebView window) {
+                closePopup();
+            }
+        });
+        popup.setBackgroundColor(0xFFFFFFFF);
+        content.addView(popup, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+        transport.setWebView(popup);
+        resultMsg.sendToTarget();
+    }
+
+    private void closePopup() {
+        if (popup == null) return;
+        content.removeView(popup);
+        popup.stopLoading();
+        popup.destroy();
+        popup = null;
+    }
+
+    private void askPermission(PermissionRequest request) {
+        List<String> need = new ArrayList<>();
+        for (String r : request.getResources()) {
+            String p = androidPermission(r);
+            if (p != null && ContextCompat.checkSelfPermission(this, p) != PackageManager.PERMISSION_GRANTED
+                    && !need.contains(p)) need.add(p);
+        }
+        if (need.isEmpty()) { grantAllowed(request); return; }
+        if (pendingPermission != null) pendingPermission.deny();
+        pendingPermission = request;
+        permissionAsker.launch(need.toArray(new String[0]));
+    }
+
+    private void onPermissionResult(Map<String, Boolean> result) {
+        PermissionRequest r = pendingPermission;
+        pendingPermission = null;
+        if (r == null) return;
+        if (result.containsValue(false)) Toast.makeText(this, R.string.perm_denied, Toast.LENGTH_LONG).show();
+        grantAllowed(r);
+    }
+
+    /** Grants the page whatever Android allowed (camera and/or microphone). */
+    private void grantAllowed(PermissionRequest request) {
+        List<String> ok = new ArrayList<>();
+        for (String r : request.getResources()) {
+            String p = androidPermission(r);
+            if (p == null) {
+                if (PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID.equals(r)) ok.add(r);
+            } else if (ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED) {
+                ok.add(r);
+            }
+        }
+        if (ok.isEmpty()) request.deny(); else request.grant(ok.toArray(new String[0]));
+    }
+
+    private static String androidPermission(String resource) {
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return Manifest.permission.CAMERA;
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return Manifest.permission.RECORD_AUDIO;
+        return null;
+    }
+
     private void reload() {
         errorView.setVisibility(View.GONE);
         if (web.getUrl() == null) web.loadUrl(homeUrl); else web.reload();
@@ -279,6 +437,7 @@ public class SiteActivity extends AppCompatActivity {
         AppLock.onBackground();
         CookieManager.getInstance().flush();
         web.onPause();
+        if (popup != null) popup.onPause();
     }
 
     @Override
@@ -288,10 +447,12 @@ public class SiteActivity extends AppCompatActivity {
         if (lock.needsUnlock()) startActivity(new Intent(this, LockActivity.class));
         else AppLock.onForeground(lock);
         web.onResume();
+        if (popup != null) popup.onResume();
     }
 
     @Override
     protected void onDestroy() {
+        closePopup();
         web.destroy();
         super.onDestroy();
     }

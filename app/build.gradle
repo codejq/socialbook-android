@@ -15,7 +15,7 @@ android {
         targetSdk 36
         // Must stay above the last Play release (19006).
         versionCode 20000 + vc
-        versionName '2.0.0'
+        versionName '2.2.0'
     }
 
     signingConfigs {

@@ -54,4 +54,5 @@
     <string name="pin_saved">تم الحفظ</string>
     <string name="pin_removed">تم إيقاف قفل التطبيق</string>
     <string name="destroy_same">استخدم رمزًا مختلفًا عن رمز الفتح</string>
+    <string name="perm_denied">اسمح بالكاميرا والميكروفون من الإعدادات لإجراء المكالمات.</string>
 </resources>
